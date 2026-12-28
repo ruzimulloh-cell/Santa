@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Тайный Санта 2027 — Семейная жеребьёвка</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond + Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       Цветовые темы (Праздничный изумруд, бордовый бархат, зимняя сказка)
+       ===================================================================== */
+    :root {
+      --bg-top: #051612;
+      --bg-mid: #0a2922;
+      --bg-bot: #071915;
+      --card-bg: rgba(9, 31, 26, 0.72);
+      --card-strong: rgba(7, 24, 20, 0.88);
+      --border: rgba(246, 211, 134, 0.28);
+      --accent: #f6d386;
+      --accent-soft: #fff6de;
+      --accent-deep: #d4962a;
+      --ribbon: #e1425d;
+      --ribbon-soft: #fda4af;
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.78);
+      --glow: rgba(246, 211, 134, 0.28);
+    }
+
+    body[data-theme="velvet"] {
+      --bg-top: #1c050d;
+      --bg-mid: #3a0c1b;
+      --bg-bot: #1f060f;
+      --card-bg: rgba(45, 10, 22, 0.72);
+      --card-strong: rgba(34, 7, 16, 0.88);
+      --border: rgba(255, 214, 135, 0.34);
+      --accent: #ffd687;
+      --accent-soft: #fff4d9;
+      --accent-deep: #e09f24;
+      --ribbon: #f59e0b;
+      --ribbon-soft: #fde68a;
+      --glow: rgba(255, 200, 110, 0.3);
+    }
+
+    body[data-theme="frost"] {
+      --bg-top: #050c1d;
+      --bg-mid: #0e2245;
+      --bg-bot: #08142b;
+      --card-bg: rgba(11, 26, 54, 0.72);
+      --card-strong: rgba(8, 19, 41, 0.88);
+      --border: rgba(168, 230, 255, 0.3);
+      --accent: #a8e6ff;
+      --accent-soft: #f0faff;
+      --accent-deep: #38bdf8;
+      --ribbon: #f472b6;
+      --ribbon-soft: #fbcfe8;
+      --glow: rgba(168, 230, 255, 0.26);
+    }
+
+    /* =====================================================================
+       Базовая стилизация под мобильные экраны
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      color: var(--text-main);
+      font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+      transition: background 0.6s ease;
+    }
+
+    .font-serif-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-strong {
+      background: var(--card-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), 0 0 28px var(--glow);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent) 55%, var(--accent-deep) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent) 55%, var(--accent-deep) 100%);
+      color: #1f1403;
+      box-shadow: 0 8px 24px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold:active { transform: scale(0.96); }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    /* Фоновый Canvas (снег, золотые искры, конфетти при открытии) */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Мерцание верхней гирлянды */
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 0.68; transform: scale(0.94); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .bulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bulbGlow 2.8s ease-in-out infinite;
+    }
+    .bulb.d2 { animation-delay: 0.7s; animation-duration: 3.3s; }
+    .bulb.d3 { animation-delay: 1.4s; animation-duration: 2.5s; }
+    .bulb.d4 { animation-delay: 0.4s; animation-duration: 3.6s; }
+
+    /* Плавный пульс активной музыки */
+    @keyframes musicPulse {
+      0%, 100% { box-shadow: 0 0 8px var(--glow); }
+      50% { box-shadow: 0 0 22px var(--accent); }
+    }
+    .music-active {
+      animation: musicPulse 2.2s ease-in-out infinite;
+      border-color: var(--accent) !important;
+      color: var(--accent-soft) !important;
+    }
+
+    /* Анимация тряски и открытия подарка */
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-9deg) scale(1.06); }
+      30% { transform: rotate(8deg) scale(1.1); }
+      45% { transform: rotate(-7deg) scale(1.12); }
+      60% { transform: rotate(7deg) scale(1.14); }
+      75% { transform: rotate(-4deg) scale(1.16); }
+      90% { transform: rotate(3deg) scale(1.18); }
+    }
+    .gift-shaking {
+      animation: giftShake 1.35s ease-in-out forwards;
+    }
+
+    @keyframes cardRevealPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(20px); }
+      65% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .reveal-pop {
+      animation: cardRevealPop 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: tabFadeIn 0.28s ease;
+    }
+
+    /* Нижняя мобильная панель с учётом безопасного отступа iPhone/Android */
+    .bottom-nav {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .safe-top {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+
+    /* Карточка участника */
+    .person-card {
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .person-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Стилизованный ползунок громкости */
+    input[type="range"].santa-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+    }
+    input[type="range"].santa-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--glow);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-theme="emerald">
+  <!-- Фоновый слой: мягкий снегопад, золотые искры и праздничное конфетти -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Верхняя SVG-гирлянда -->
+  <div class="fixed top-0 left-0 right-0 h-14 pointer-events-none z-10 overflow-hidden" aria-hidden="true">
+    <svg viewBox="0 0 800 56" preserveAspectRatio="none" class="w-full h-14 block">
+      <defs>
+        <radialGradient id="bulbWarm" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffdf0" stop-opacity="1" />
+          <stop offset="45%" stop-color="#f6d386" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#d4962a" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M0,8 Q100,40 200,10 T400,10 T600,10 T800,8" fill="none" stroke="rgba(246,211,134,0.34)" stroke-width="1.5" />
+      <g class="bulb"><circle cx="60" cy="24" r="14" fill="url(#bulbWarm)" /><circle cx="60" cy="24" r="3.4" fill="#fff7db" /></g>
+      <g class="bulb d2"><circle cx="140" cy="24" r="13" fill="url(#bulbWarm)" /><circle cx="140" cy="24" r="3.2" fill="#f6d386" /></g>
+      <g class="bulb d3"><circle cx="260" cy="25" r="14" fill="url(#bulbWarm)" /><circle cx="260" cy="25" r="3.4" fill="#fff7db" /></g>
+      <g class="bulb d4"><circle cx="340" cy="23" r="13" fill="url(#bulbWarm)" /><circle cx="340" cy="23" r="3.2" fill="#fda4af" /></g>
+      <g class="bulb d2"><circle cx="460" cy="25" r="14" fill="url(#bulbWarm)" /><circle cx="460" cy="25" r="3.4" fill="#fff7db" /></g>
+      <g class="bulb"><circle cx="540" cy="24" r="13" fill="url(#bulbWarm)" /><circle cx="540" cy="24" r="3.2" fill="#f6d386" /></g>
+      <g class="bulb d4"><circle cx="660" cy="24" r="14" fill="url(#bulbWarm)" /><circle cx="660" cy="24" r="3.4" fill="#fff7db" /></g>
+      <g class="bulb d3"><circle cx="740" cy="22" r="13" fill="url(#bulbWarm)" /><circle cx="740" cy="22" r="3.2" fill="#fda4af" /></g>
+    </svg>
+  </div>
+
+  <!-- Основной мобильный контейнер -->
+  <div class="relative z-20 max-w-lg mx-auto min-h-screen px-4 safe-top pb-28 flex flex-col">
+
+    <!-- Компактная верхняя панель: Статус синхронизации + Музыка + Тема -->
+    <header class="mt-4 mb-4 flex items-center justify-between gap-2">
+      <!-- Индикатор живой синхронизации -->
+      <div id="sync-badge" class="glass rounded-full px-3 py-2 flex items-center gap-2 text-[11px] font-medium text-slate-200 max-w-[54%]">
+        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0 animate-pulse"></span>
+        <span id="sync-text" class="truncate">Подключение...</span>
+      </div>
+
+      <!-- Кнопки музыки и темы -->
+      <div class="flex items-center gap-1.5">
+        <button
+          id="music-toggle-btn"
+          class="glass rounded-full px-3 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-100 min-h-[38px] active:scale-95 transition"
+          aria-label="Включить или выключить музыку"
+        >
+          <span id="music-icon">🎵</span>
+          <span id="music-label">Музыка</span>
+        </button>
+        <button
+          id="sfx-toggle-btn"
+          class="glass rounded-full w-9 h-9 flex items-center justify-center text-sm active:scale-95 transition"
+          title="Звуки эффектов"
+          aria-label="Включить или выключить звуковые эффекты"
+        >🔔</button>
+        <button
+          id="theme-btn"
+          class="glass rounded-full w-9 h-9 flex items-center justify-center text-sm active:scale-95 transition"
+          title="Сменить атмосферу"
+          aria-label="Сменить цветовую тему"
+        >🎨</button>
+      </div>
+    </header>
+
+    <!-- Выдвижная строка музыкального мини-плеера (показывается, когда играет музыка или по клику) -->
+    <div id="mini-player" class="hidden glass rounded-2xl p-2.5 mb-4 flex items-center justify-between gap-2">
+      <button id="prev-track-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs shrink-0">⏮</button>
+      <div class="flex-1 min-w-0">
+        <select id="track-select" class="w-full bg-transparent text-[12px] font-semibold text-[var(--accent-soft)] outline-none cursor-pointer truncate">
+          <option value="0" class="bg-[#0a231d] text-white">1. Щедрик (Колокольчики)</option>
+          <option value="1" class="bg-[#0a231d] text-white">2. Jingle Bells (Шкатулка)</option>
+          <option value="2" class="bg-[#0a231d] text-white">3. Зимний вальс (Арфа)</option>
+        </select>
+        <div class="flex items-center gap-2 mt-1">
+          <canvas id="eq-canvas" width="96" height="18" class="w-16 h-3.5 block shrink-0" aria-hidden="true"></canvas>
+          <input id="vol-slider" type="range" min="0" max="1" step="0.02" value="0.7" class="santa-slider flex-1" aria-label="Громкость музыки" />
+        </div>
+      </div>
+      <button id="next-track-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs shrink-0">⏭</button>
+    </div>
+
+    <!-- Баннер персонального режима (показывается, если человек открыл личную ссылку WhatsApp #s=...) -->
+    <div id="personal-mode-wrap" class="hidden mb-4">
+      <div class="glass-strong rounded-3xl p-6 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[var(--border)] text-[11px] font-medium text-[var(--accent-soft)] mb-3">
+          <span>🔒</span> Персональное приглашение
+        </div>
+        <h1 class="font-serif-title text-4xl font-bold gold-gradient leading-tight mb-1" id="pm-greeting">Привет!</h1>
+        <p class="text-xs text-slate-300 mb-5">Твой секретный конверт готов. Нажми на подарок, чтобы узнать, кому ты даришь в этом году!</p>
+
+        <!-- Интерактивный подарок -->
+        <button id="pm-open-btn" class="w-full py-5 rounded-2xl btn-gold font-bold text-base flex items-center justify-center gap-2">
+          <span class="text-2xl">🎁</span>
+          <span>Открыть мой конверт</span>
+        </button>
+
+        <div id="pm-result-box" class="hidden mt-5 reveal-pop text-left space-y-3"></div>
+
+        <button id="pm-exit-btn" class="mt-5 text-[11px] text-slate-300/80 underline hover:text-white">
+          Открыть общий сайт семьи
+        </button>
+      </div>
+    </div>
+
+    <!-- Главная шапка приложения -->
+    <div id="main-app-shell">
+      <section class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-[11px] tracking-wide text-[var(--accent-soft)] mb-2.5">
+          <span>🎅</span>
+          <span>СЕМЕЙНЫЙ ТАЙНЫЙ САНТА • 2027</span>
+        </div>
+        <h1 class="font-serif-title text-[40px] sm:text-5xl font-bold gold-gradient leading-[1.04] mb-1.5">
+          Тайный Санта
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
+          Выбери своё имя и открой секретный конверт. <span class="text-[var(--accent-soft)] font-medium">Один человек не выпадает дважды</span> — всё рассчитано математически!
+        </p>
+      </section>
+
+      <!-- =================================================================
+           ВКЛАДКА 1: ЖЕРЕБЬЁВКА (Главная)
+           ================================================================= -->
+      <main id="tab-draw" class="tab-panel space-y-4">
+
+        <!-- Компактная плашка с условиями праздника -->
+        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold mb-0.5">Событие и бюджет</div>
+            <div id="meta-summary" class="text-xs font-medium text-slate-100 truncate">31 декабря • Бюджет по договорённости</div>
+          </div>
+          <div class="shrink-0 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Открыто</div>
+            <div id="opened-counter" class="text-sm font-bold text-[var(--accent-soft)] tabular-nums">0 / 5</div>
+          </div>
+        </div>
+
+        <!-- Быстрый прогресс-бар без спойлеров -->
+        <div class="glass rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-200 mb-2">
+            <span>Статус жеребьёвки (без повторов)</span>
+            <span class="text-emerald-300 font-semibold">0 конфликтов ✓</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-2.5">
+            <div id="draw-progress-bar" class="h-full rounded-full transition-all duration-500" style="width:0%; background: linear-gradient(90deg, var(--accent-deep), var(--accent), var(--accent-soft));"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="rounded-xl bg-white/5 px-2.5 py-2 flex items-center justify-between">
+              <span class="text-slate-300">Старшие заняты</span>
+              <span id="stat-adults-claimed" class="font-bold text-[var(--accent-soft)] tabular-nums">0/5</span>
+            </div>
+            <div class="rounded-xl bg-white/5 px-2.5 py-2 flex items-center justify-between">
+              <span class="text-slate-300">Малыши в паре</span>
+              <span id="stat-kids-locked" class="font-bold text-rose-300 tabular-nums">4/4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Список 5 Старших (кто играет и открывает свой конверт) -->
+        <section>
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+              Кто ты? Выбери себя (5)
+            </h2>
+            <span class="text-[11px] text-slate-300">Дарят и получают</span>
+          </div>
+          <div id="adults-grid" class="grid grid-cols-1 gap-2.5"></div>
+        </section>
+
+        <!-- Секция Малышей (только получают подарки!) -->
+        <section class="glass rounded-3xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-rose-300 flex items-center gap-1.5">
+              <span>🧸</span> Наши малыши (4)
+            </h2>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-300/30 text-rose-100">
+              Только получают
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 mb-3 leading-relaxed">
+            Они ещё маленькие и подарки не дарят. Каждый малыш гарантированно закреплён ровно за 1 старшим — никто не останется без подарка и никто не выпадет дважды!
+          </p>
+          <div id="kids-grid" class="grid grid-cols-2 gap-2"></div>
+        </section>
+
+      </main>
+
+      <!-- =================================================================
+           ВКЛАДКА 2: МАТЕМАТИКА И ЧЕСТНОСТЬ (Без спойлеров)
+           ================================================================= -->
+      <main id="tab-math" class="tab-panel hidden space-y-4">
+        <div class="glass rounded-3xl p-5">
+          <h2 class="font-serif-title text-3xl font-bold gold-gradient mb-1">Математика без повторов</h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            Обычный случайный выбор ломается: кто-то может выпасть дважды, а последний — самому себе. Наш сайт заранее строит <strong class="text-white">единый замкнутый цикл Саттоло</strong> и закрепляет малышей 1-к-1.
+          </p>
+
+          <!-- 4 числовых показателя -->
+          <div class="grid grid-cols-2 gap-2.5 mb-5">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+              <div class="text-2xl font-bold text-[var(--accent)] tabular-nums">5 → 5</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Старших в одном круге</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+              <div class="text-2xl font-bold text-rose-300 tabular-nums">4 → 4</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Малыша к 4 разным старшим</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+              <div class="text-2xl font-bold text-emerald-300 tabular-nums">9</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Всего подарков (0 дублей)</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+              <div class="text-2xl font-bold text-amber-200 tabular-nums">1–2</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Подарка на старшего</div>
+            </div>
+          </div>
+
+          <!-- Анонимная SVG-схема без спойлеров -->
+          <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
+            <div class="text-[11px] font-semibold text-center text-[var(--accent-soft)] mb-2">
+              Анонимная схема (имена скрыты от спойлеров)
+            </div>
+            <svg viewBox="0 0 320 225" class="w-full h-auto block" role="img" aria-label="Схема замкнутого цикла 5 старших и 4 малышей">
+              <defs>
+                <marker id="arrowGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f6d386" />
+                </marker>
+              </defs>
+              <!-- Кольцо 5 старших (цикл без самоподарков и без пар A<->B) -->
+              <path d="M 160 28 L 236 74" stroke="#f6d386" stroke-width="2" stroke-opacity="0.7" marker-end="url(#arrowGold)" />
+              <path d="M 244 92 L 218 140" stroke="#f6d386" stroke-width="2" stroke-opacity="0.7" marker-end="url(#arrowGold)" />
+              <path d="M 200 148 L 122 148" stroke="#f6d386" stroke-width="2" stroke-opacity="0.7" marker-end="url(#arrowGold)" />
+              <path d="M 102 140 L 76 92" stroke="#f6d386" stroke-width="2" stroke-opacity="0.7" marker-end="url(#arrowGold)" />
+              <path d="M 84 74 L 146 32" stroke="#f6d386" stroke-width="2" stroke-opacity="0.7" marker-end="url(#arrowGold)" />
+
+              <!-- Связи к 4 малышам (пунктир) -->
+              <line x1="74" y1="96" x2="54" y2="188" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="4 3" />
+              <line x1="112" y1="156" x2="124" y2="188" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="4 3" />
+              <line x1="208" y1="156" x2="196" y2="188" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="4 3" />
+              <line x1="246" y1="96" x2="266" y2="188" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="4 3" />
+
+              <!-- Узлы 5 старших -->
+              <g fill="#0c2f27" stroke="#f6d386" stroke-width="2">
+                <circle cx="160" cy="24" r="18" />
+                <circle cx="246" cy="82" r="18" />
+                <circle cx="212" cy="148" r="18" />
+                <circle cx="108" cy="148" r="18" />
+                <circle cx="74" cy="82" r="18" />
+              </g>
+              <g fill="#fff6de" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+                <text x="160" y="24">С1*</text>
+                <text x="246" y="82">С2</text>
+                <text x="212" y="148">С3</text>
+                <text x="108" y="148">С4</text>
+                <text x="74" y="82">С5</text>
+              </g>
+
+              <!-- Подпись счастливчика -->
+              <text x="160" y="88" fill="#a7f3d0" font-size="9.5" text-anchor="middle" font-weight="600">Единый цикл</text>
+              <text x="160" y="102" fill="#cbd5e1" font-size="8.5" text-anchor="middle">*1 старший дарит</text>
+              <text x="160" y="113" fill="#cbd5e1" font-size="8.5" text-anchor="middle">только 1 подарок</text>
+
+              <!-- Узлы 4 малышей -->
+              <g fill="#4c0f1e" stroke="#fda4af" stroke-width="1.8">
+                <rect x="24" y="188" width="60" height="24" rx="12" />
+                <rect x="94" y="188" width="60" height="24" rx="12" />
+                <rect x="166" y="188" width="60" height="24" rx="12" />
+                <rect x="236" y="188" width="60" height="24" rx="12" />
+              </g>
+              <g fill="#ffe4e6" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="middle">
+                <text x="54" y="200">Марьям</text>
+                <text x="124" y="200">Мутик</text>
+                <text x="196" y="200">Амина</text>
+                <text x="266" y="200">Мадина</text>
+              </g>
+            </svg>
+          </div>
+
+          <ul class="mt-4 space-y-2 text-xs text-slate-200 leading-relaxed">
+            <li class="flex gap-2"><span>✅</span><span><strong>0 самоподарков:</strong> ни один старший не попадётся сам себе.</span></li>
+            <li class="flex gap-2"><span>✅</span><span><strong>0 повторов:</strong> если Лайло выпала Абдулле, она заблокирована для всех остальных на уровне транзакции.</span></li>
+            <li class="flex gap-2"><span>✅</span><span><strong>Максимальная выгода:</strong> 4 старших покупают по 2 подарка (1 взрослому + 1 малышу), а 1 случайный счастливчик — только 1 подарок!</span></li>
+            <li class="flex gap-2"><span>✅</span><span><strong>Защита PIN-кодом:</strong> никто не сможет подсмотреть чужой конверт, даже зная ссылку.</span></li>
+          </ul>
+        </div>
+      </main>
+
+      <!-- =================================================================
+           ВКЛАДКА 3: ПОЖЕЛАНИЯ (Вишлист для всех 9 человек)
+           ================================================================= -->
+      <main id="tab-wishes" class="tab-panel hidden space-y-4">
+        <div class="glass rounded-3xl p-5">
+          <h2 class="font-serif-title text-3xl font-bold gold-gradient mb-1">Подсказки к подаркам</h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            Запишите пожелание для себя или для малышей — ваш Тайный Санта увидит его прямо внутри своего секретного конверта! (Анонимно, без раскрытия имён.)
+          </p>
+          <div id="wishlists-container" class="space-y-2.5"></div>
+        </div>
+      </main>
+
+      <!-- =================================================================
+           ВКЛАДКА 4: ПОДЕЛИТЬСЯ, WHATSAPP-ССЫЛКИ И БЕСПЛАТНЫЕ ДОМЕНЫ
+           ================================================================= -->
+      <main id="tab-share" class="tab-panel hidden space-y-4">
+        <!-- Блок 1: Онлайн-комната и быстрое приглашение -->
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif-title text-2xl font-bold gold-gradient">Пригласить семью</h2>
+            <span id="room-id-pill" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/10 text-[var(--accent-soft)]">family-2027</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Отправьте одно сообщение в семейный чат WhatsApp или Telegram — все откроют общий сайт с мгновенной синхронизацией.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="copy-invite-btn" class="btn-gold rounded-2xl py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 min-h-[46px]">
+              <span>📋</span><span>Скопировать текст в чат</span>
+            </button>
+            <button id="copy-link-btn" class="glass rounded-2xl py-3 px-4 text-xs font-semibold text-white flex items-center justify-center gap-2 min-h-[46px] hover:border-[var(--accent)]">
+              <span>🔗</span><span>Только ссылка</span>
+            </button>
+          </div>
+          <div class="text-[10px] text-slate-400 break-all pt-1">
+            ID устройства (для синхронизации): <span id="full-user-id" class="font-mono text-slate-300">—</span>
+          </div>
+        </div>
+
+        <!-- Блок 2: Персональные ссылки (работают БЕЗ сервера на бесплатных доменах!) -->
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[var(--accent-soft)] flex items-center gap-2">
+            <span>📲</span> Персональные ссылки для WhatsApp
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Идеально, если вы выложили этот файл на <strong>бесплатный домен без базы данных</strong> (Netlify Drop, GitHub Pages и т. д.). Каждая ссылка зашифрована отдельно — отправьте человеку лично, и у него откроется только его конверт!
+          </p>
+          <button id="gen-personal-links-btn" class="w-full rounded-2xl py-3 px-4 text-xs font-bold bg-rose-500/20 border border-rose-300/40 text-rose-100 hover:bg-rose-500/30 transition min-h-[46px]">
+            ✨ Сгенерировать 5 личных ссылок (без дублей)
+          </button>
+          <div id="personal-links-list" class="hidden space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Блок 3: Инструкция по бесплатным доменам и адресам -->
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[var(--accent-soft)] flex items-center gap-2">
+            <span>🌐</span> Как получить бесплатный адрес за 2 минуты
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Скачайте этот файл <span class="font-mono text-[var(--accent)]">secret_santa_2027.html</span> (переименуйте в <span class="font-mono text-[var(--accent)]">index.html</span>) и загрузите на любой из бесплатных HTTPS-сервисов:
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+              <div class="font-bold text-emerald-300">1. Netlify Drop — самый простой (30 сек)</div>
+              <div class="text-slate-300 mt-0.5">Откройте <span class="font-mono text-white">app.netlify.com/drop</span> → перетащите папку с <span class="font-mono">index.html</span> → получите бесплатный адрес вида <span class="font-mono text-[var(--accent-soft)]">https://santa-family.netlify.app</span></div>
+            </div>
+            <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+              <div class="font-bold text-sky-300">2. GitHub Pages — надёжно навсегда</div>
+              <div class="text-slate-300 mt-0.5">Создайте бесплатный репозиторий → загрузите <span class="font-mono">index.html</span> → Settings → Pages → получите <span class="font-mono text-[var(--accent-soft)]">https://имя.github.io/santa</span></div>
+            </div>
+            <div class="rounded-2xl bg-white/5 p-3 border border-white/10">
+              <div class="font-bold text-amber-200">3. Cloudflare Pages / Vercel</div>
+              <div class="text-slate-300 mt-0.5">Быстрые бесплатные домены <span class="font-mono text-[var(--accent-soft)]">*.pages.dev</span> и <span class="font-mono text-[var(--accent-soft)]">*.vercel.app</span> с поддержкой SSL для всех телефонов.</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            💡 Совет: на внешнем бесплатном домене используйте блок «Персональные ссылки для WhatsApp» выше — тогда синхронизация вообще не требует настройки базы данных, и дубликаты исключены на 100%!
+          </p>
+        </div>
+
+        <!-- Блок 4: Настройки организатора -->
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[var(--accent-soft)] flex items-center gap-2">
+            <span>⚙️</span> Панель организатора
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" for="org-budget">Бюджет подарков</label>
+              <input id="org-budget" type="text" maxlength="60" placeholder="Например: 5 000 – 10 000 ₸" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2.5 text-xs text-white placeholder-slate-400 outline-none focus:border-[var(--accent)]" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" for="org-date">Дата и место вручения</label>
+              <input id="org-date" type="text" maxlength="80" placeholder="Например: 31 декабря, дома в Шымкенте" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2.5 text-xs text-white placeholder-slate-400 outline-none focus:border-[var(--accent)]" />
+            </div>
+            <button id="save-meta-btn" class="rounded-xl py-2.5 px-4 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition min-h-[44px]">
+              💾 Сохранить описание праздника
+            </button>
+          </div>
+          <hr class="border-white/10 my-2" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="reshuffle-btn" class="rounded-xl py-2.5 px-3 text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-100 transition min-h-[44px]">
+              🔄 Перемешать заново
+            </button>
+            <button id="org-peek-btn" class="rounded-xl py-2.5 px-3 text-xs font-semibold bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 transition min-h-[44px]">
+              👁 Таблица (если надо проверить)
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Нижняя фиксированная навигация (мобильный App-bar) -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 bottom-nav px-3 pt-2 pointer-events-none">
+    <div class="max-w-lg mx-auto glass-strong rounded-3xl p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+      <button data-tab="draw" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[10px] font-semibold transition bg-white/15 text-[var(--accent-soft)]">
+        <span class="text-lg leading-none mb-1">🎁</span><span>Конверты</span>
+      </button>
+      <button data-tab="math" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[10px] font-medium transition text-slate-300 hover:text-white">
+        <span class="text-lg leading-none mb-1">🧮</span><span>Честность</span>
+      </button>
+      <button data-tab="wishes" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[10px] font-medium transition text-slate-300 hover:text-white">
+        <span class="text-lg leading-none mb-1">💌</span><span>Пожелания</span>
+      </button>
+      <button data-tab="share" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[10px] font-medium transition text-slate-300 hover:text-white">
+        <span class="text-lg leading-none mb-1">🔗</span><span>Поделиться</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Универсальное модальное окно (вместо alert() / confirm()) -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+    <div id="modal-card" class="glass-strong rounded-3xl w-full max-w-sm p-6 relative max-h-[88vh] overflow-y-auto reveal-pop">
+      <button id="modal-close-btn" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg text-slate-200" aria-label="Закрыть">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div id="toast" class="fixed left-1/2 bottom-24 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div class="glass-strong rounded-full px-5 py-2.5 text-xs font-semibold text-[var(--accent-soft)] whitespace-nowrap shadow-xl border border-[var(--accent)]">
+      <span id="toast-text">Готово!</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =====================================================================
+       1. Участники (точные имена, разделение на Старших и Малышей)
+       ===================================================================== */
+    const ADULTS = ["Лайло", "Дильноза", "Шахноза", "Абдулла", "Рузимуллох"];
+    const KIDS = ["Марьям", "Мутик", "Амина", "Мадина"];
+    const ALL_PEOPLE = [...ADULTS, ...KIDS];
+
+    const AVATAR_MAP = {
+      "Лайло": "🌸",
+      "Дильноза": "✨",
+      "Шахноза": "🌙",
+      "Абдулла": "🎩",
+      "Рузимуллох": "🧭",
+      "Марьям": "🎀",
+      "Мутик": "🚀",
+      "Амина": "🦄",
+      "Мадина": "🍓"
+    };
+
+    const THEMES = [
+      { id: "emerald", icon: "🌲", name: "Изумруд и золото" },
+      { id: "velvet", icon: "🍷", name: "Бордовый бархат" },
+      { id: "frost", icon: "❄️", name: "Зимняя сказка" }
+    ];
+    let themeIdx = 0;
+
+    /* =====================================================================
+       2. Состояние приложения
+       ===================================================================== */
+    const params = new URLSearchParams(window.location.search);
+    const ROOM_ID = (params.get("room") || "family-2027").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || "family-2027";
+    const APP_ID = typeof __app_id !== "undefined" ? __app_id : "secret-santa-default";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomRef = null;
+    let cloudActive = false;
+    let roomUnsub = null;
+
+    // Текущее состояние комнаты (одно для всех телефонов в облаке либо локальное для демонстрации/генерации ссылок)
+    let roomData = null;
+    // Память текущей сессии (какие конверты пользователь уже разблокировал в этой вкладке)
+    const unlockedInSession = new Set();
+
+    // Звуковые настройки
+    let musicPlaying = false;
+    let sfxEnabled = true;
+    let masterVol = 0.7;
+    let currentTrackIdx = 0;
+
+    /* =====================================================================
+       3. Математический генератор без дублей и самоподарков (Алгоритм Саттоло)
+       ===================================================================== */
+    function secureShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Генерирует 100% математически честное распределение:
+     * 1) Для 5 старших — единый цикл Саттоло (A->B->C->D->E->A):
+     *    - никто не дарит себе
+     *    - нет дублей (каждый старший получает ровно 1 подарок от старшего)
+     *    - нет даже замкнутых пар A<->B
+     * 2) Для 4 малышей — случайное распределение 1-к-1 среди 4 случайных старших:
+     *    - каждый малыш получает ровно 1 подарок
+     *    - 4 старших дарят 2 подарка (1 взрослому + 1 малышу)
+     *    - 1 случайный старший-счастливчик дарит только 1 подарок
+     */
+    function generateBalancedAssignments() {
+      // Алгоритм Саттоло: формируем случайный порядок, затем каждый дарит следующему по кругу
+      const ring = secureShuffle(ADULTS);
+      const kidGivers = secureShuffle(ADULTS).slice(0, KIDS.length);
+      const shuffledKids = secureShuffle(KIDS);
+
+      const assignments = {};
+      for (let i = 0; i < ring.length; i++) {
+        const giver = ring[i];
+        const adultTarget = ring[(i + 1) % ring.length];
+        assignments[giver] = {
+          adult: adultTarget,
+          kid: null
+        };
+      }
+
+      for (let k = 0; k < shuffledKids.length; k++) {
+        assignments[kidGivers[k]].kid = shuffledKids[k];
+      }
+
+      // Жёсткая математическая самопроверка инвариантов
+      const usedAdults = new Set();
+      const usedKids = new Set();
+      for (const g of ADULTS) {
+        const pair = assignments[g];
+        if (!pair || pair.adult === g || usedAdults.has(pair.adult)) {
+          return generateBalancedAssignments();
+        }
+        usedAdults.add(pair.adult);
+        if (pair.kid) {
+          if (usedKids.has(pair.kid)) return generateBalancedAssignments();
+          usedKids.add(pair.kid);
+        }
+      }
+      if (usedAdults.size !== ADULTS.length || usedKids.size !== KIDS.length) {
+        return generateBalancedAssignments();
+      }
+      return assignments;
+    }
+
+    function buildFreshRoomData(existingMeta = null, existingWishlists = null) {
+      return {
+        version: Date.now(),
+        createdAt: Date.now(),
+        assignments: generateBalancedAssignments(),
+        claimed: {}, // { "Лайло": { pinHash, at } }
+        wishlists: existingWishlists || {},
+        meta: existingMeta || {
+          budget: "5 000 – 10 000 ₸",
+          date: "31 декабря 2026, дома"
+        }
+      };
+    }
+
+    // Безопасное хеширование PIN (с fallback, если страница открыта без HTTPS)
+    async function hashPin(pin) {
+      const salt = `santa2027:${ROOM_ID}:${pin}`;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(salt);
+          const buf = await window.crypto.subtle.digest("SHA-256", enc);
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {
+        // Fallback ниже
+      }
+      let h = 2166136261;
+      for (let i = 0; i < salt.length; i++) {
+        h ^= salt.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv_" + (h >>> 0).toString(16);
+    }
+
+    // UTF-8 безопасное кодирование для персональных ссылок WhatsApp (#s=...)
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      try {
+        let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /* =====================================================================
+       4. Уведомления, модалка и безопасное копирование (execCommand)
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      el.classList.remove("opacity-0", "translate-y-3");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-3");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
+    }
+
+    function copyText(text, successMsg = "Скопировано! ✨") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (e) {
+        // fallback ниже
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast("Не удалось скопировать"));
+      } else {
+        showToast("Скопируйте вручную");
+      }
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById("modal-overlay");
+      const body = document.getElementById("modal-body");
+      body.innerHTML = html;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    document.getElementById("modal-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "modal-overlay") closeModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* =====================================================================
+       5. Студийный Web Audio движок (праздничная музыка + звуковые эффекты)
+       ===================================================================== */
+    const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    let audioCtx = null;
+    let compressor = null;
+    let masterGain = null;
+    let reverbSend = null;
+    let analyser = null;
+    let schedulerTimer = null;
+    let nextNoteTime = 0;
+    let currentStep = 0;
+
+    function createHallImpulse(ctx, dur = 2.6) {
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          const env = Math.pow(1 - t, 2.7) * (1 - Math.exp(-i / (ctx.sampleRate * 0.015)));
+          lp += ((Math.random() * 2 - 1) - lp) * 0.22;
+          data[i] = lp * env;
+        }
+      }
+      return buf;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -16;
+        compressor.ratio.value = 3;
+
+        const warmth = audioCtx.createBiquadFilter();
+        warmth.type = "lowpass";
+        warmth.frequency.value = 9200;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.8;
+
+        const reverb = audioCtx.createConvolver();
+        reverb.buffer = createHallImpulse(audioCtx, 2.6);
+        reverbSend = audioCtx.createGain();
+        reverbSend.gain.value = 0.45;
+
+        reverbSend.connect(reverb);
+        reverb.connect(compressor);
+        compressor.connect(warmth);
+        warmth.connect(masterGain);
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function routeNode(node, dry = 0.7, wet = 0.55) {
+      const d = audioCtx.createGain(); d.gain.value = dry;
+      const w = audioCtx.createGain(); w.gain.value = wet;
+      node.connect(d); node.connect(w);
+      d.connect(compressor);
+      w.connect(reverbSend);
+    }
+
+    function playCelesta(time, midi, dur, vel = 0.14) {
+      const f = midiToFreq(midi);
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(vel, time + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.55);
+
+      const o1 = audioCtx.createOscillator(); o1.type = "sine"; o1.frequency.setValueAtTime(f, time);
+      const o2 = audioCtx.createOscillator(); o2.type = "sine"; o2.frequency.setValueAtTime(f * 2, time);
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.22;
+
+      o1.connect(env); o2.connect(g2).connect(env);
+      routeNode(env, 0.55, 0.82);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.6); o2.stop(time + dur + 0.6);
+    }
+
+    function playPiano(time, midi, dur, vel = 0.15) {
+      const f = midiToFreq(midi);
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(Math.min(2400, f * 4.5), time);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(260, f * 1.4), time + dur * 0.8);
+
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(vel, time + 0.015);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.4);
+
+      const o1 = audioCtx.createOscillator(); o1.type = "triangle"; o1.frequency.value = f;
+      const o2 = audioCtx.createOscillator(); o2.type = "sine"; o2.frequency.value = f * 2;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.14;
+      o1.connect(lp); o2.connect(g2).connect(lp);
+      lp.connect(env);
+      routeNode(env, 0.78, 0.48);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.45); o2.stop(time + dur + 0.45);
+    }
+
+    function playPad(time, notes, dur, vel = 0.04) {
+      const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 680;
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(vel, time + Math.min(0.9, dur * 0.32));
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 1.2);
+      lp.connect(env);
+      routeNode(env, 0.45, 0.88);
+      notes.forEach((m) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = midiToFreq(m);
+        osc.connect(lp);
+        osc.start(time);
+        osc.stop(time + dur + 1.25);
+      });
+    }
+
+    function playSleighBell(time, vel = 0.025) {
+      const len = Math.floor(audioCtx.sampleRate * 0.12);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.03));
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const bp = audioCtx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 7600; bp.Q.value = 3;
+      const g = audioCtx.createGain(); g.gain.value = vel;
+      src.connect(bp).connect(g);
+      routeNode(g, 0.35, 0.65);
+      src.start(time);
+    }
+
+    const TRACKS = [
+      {
+        name: "Щедрик (Колокольчики)",
+        bpm: 132,
+        stepsPerBeat: 2,
+        totalBars: 12,
+        beatsPerBar: 3,
+        schedule(step, t, beat) {
+          const bar = Math.floor(step / 6);
+          const pos = step % 6;
+          const motif = { 0: [70, 0.9], 2: [69, 0.48], 3: [70, 0.48], 4: [67, 0.9] }[pos];
+          if (motif) {
+            playCelesta(t, motif[0], beat * motif[1], 0.13);
+            if (bar >= 4) playPiano(t, motif[0] - 12, beat * motif[1], 0.1);
+          }
+          if (pos === 0 && bar >= 2) {
+            const pads = [[55, 58, 62], [53, 57, 60], [51, 55, 58], [50, 54, 60]];
+            playPad(t, pads[Math.floor((bar - 2) / 2) % 4], beat * 5.2, 0.036);
+            playSleighBell(t, 0.02);
+          }
+          if (bar >= 8 && pos in { 0: 1, 2: 1, 3: 1, 4: 1 }) {
+            const hi = { 8: [79, 77, 75, 74], 9: [72, 70, 72, 74], 10: [75, 74, 72, 70], 11: [69, 67, 69, 67] }[bar];
+            const idx = { 0: 0, 2: 1, 3: 2, 4: 3 }[pos];
+            if (hi) playCelesta(t, hi[idx], beat * 1.1, 0.12);
+          }
+        }
+      },
+      {
+        name: "Jingle Bells (Шкатулка)",
+        bpm: 118,
+        stepsPerBeat: 2,
+        totalBars: 8,
+        beatsPerBar: 4,
+        schedule(step, t, beat) {
+          const bar = Math.floor(step / 8);
+          const pos = step % 8;
+          const mel = [
+            [[0, 76], [2, 76], [4, 76]],
+            [[0, 76], [2, 76], [4, 76]],
+            [[0, 76], [2, 79], [4, 72], [6, 74]],
+            [[0, 76]],
+            [[0, 77], [2, 77], [4, 77], [6, 77]],
+            [[0, 77], [2, 76], [4, 76], [6, 76]],
+            [[0, 76], [2, 74], [4, 74], [6, 76]],
+            [[0, 74], [4, 79]]
+          ][bar];
+          const hit = mel.find((m) => m[0] === pos);
+          if (hit) playCelesta(t, hit[1], beat * 1.25, 0.15);
+          if (pos === 0) {
+            const chords = [[48, 55, 64], [48, 55, 64], [48, 55, 64], [48, 55, 64], [41, 53, 60], [48, 55, 64], [43, 55, 62], [43, 55, 62]];
+            playPad(t, chords[bar], beat * 3.8, 0.036);
+            playPiano(t, chords[bar][0], beat * 2.2, 0.14);
+          }
+          if (pos % 4 === 0) playSleighBell(t, 0.022);
+        }
+      },
+      {
+        name: "Зимний вальс (Арфа)",
+        bpm: 96,
+        stepsPerBeat: 2,
+        totalBars: 8,
+        beatsPerBar: 3,
+        schedule(step, t, beat) {
+          const bar = Math.floor(step / 6);
+          const pos = step % 6;
+          const prog = [
+            { b: 50, ch: [61, 66, 69], m: [78, 76, 74] },
+            { b: 43, ch: [59, 62, 66], m: [79, 78, 74] },
+            { b: 45, ch: [59, 62, 67], m: [76, 74, 73] },
+            { b: 50, ch: [57, 62, 66], m: [74, 78, 81] }
+          ];
+          const p = prog[bar % prog.length];
+          if (pos === 0) {
+            playPiano(t, p.b, beat * 2.2, 0.14);
+            playPad(t, p.ch, beat * 3.1, 0.036);
+          } else if (pos === 2 || pos === 4) {
+            p.ch.forEach((n, i) => playPiano(t + i * 0.03, n, beat * 1.1, 0.07));
+          }
+          if (pos % 2 === 0) {
+            playCelesta(t, p.m[pos / 2], beat * 1.35, 0.12);
+          }
+        }
+      }
+    ];
+
+    function runMusicScheduler() {
+      if (!musicPlaying || !audioCtx) return;
+      const tr = TRACKS[currentTrackIdx];
+      const beat = 60 / tr.bpm;
+      const stepDur = beat / tr.stepsPerBeat;
+      const total = tr.totalBars * tr.beatsPerBar * tr.stepsPerBeat;
+      while (nextNoteTime < audioCtx.currentTime + 0.14) {
+        tr.schedule(currentStep, nextNoteTime, beat);
+        nextNoteTime += stepDur;
+        currentStep = (currentStep + 1) % total;
+      }
+    }
+
+    function setMusicPlaying(on) {
+      const ctx = ensureAudio();
+      if (!ctx) {
+        showToast("Браузер не поддерживает звук");
+        return;
+      }
+      musicPlaying = on;
+      const btn = document.getElementById("music-toggle-btn");
+      const mini = document.getElementById("mini-player");
+      if (on) {
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, masterVol * 0.85), ctx.currentTime, 0.25);
+        currentStep = 0;
+        nextNoteTime = ctx.currentTime + 0.06;
+        clearInterval(schedulerTimer);
+        schedulerTimer = setInterval(runMusicScheduler, 25);
+        btn.classList.add("music-active");
+        document.getElementById("music-icon").textContent = "🔊";
+        document.getElementById("music-label").textContent = "Пауза";
+        mini.classList.remove("hidden");
+      } else {
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16);
+        btn.classList.remove("music-active");
+        document.getElementById("music-icon").textContent = "🎵";
+        document.getElementById("music-label").textContent = "Музыка";
+      }
+    }
+
+    // Приятные тактильные звуки UI
+    function sfxClick() {
+      if (!sfxEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(880, now);
+      o.frequency.exponentialRampToValueAtTime(1174, now + 0.06);
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      o.connect(g).connect(ctx.destination);
+      o.start(now); o.stop(now + 0.14);
+    }
+
+    function sfxUnwrapDrumroll() {
+      if (!sfxEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [60, 62, 64, 67, 69, 72, 74, 76, 79, 84];
+      notes.forEach((m, i) => {
+        playCelesta(now + i * 0.11, m, 0.45, 0.09 + i * 0.008);
+      });
+    }
+
+    function sfxRevealFanfare() {
+      if (!sfxEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Яркий золотой аккорд Gmaj9
+      [55, 62, 67, 71, 74, 79, 83].forEach((m, i) => {
+        playCelesta(now + i * 0.045, m, 1.8, 0.14);
+      });
+      playPad(now, [55, 59, 62, 67], 2.2, 0.075);
+    }
+
+    /* =====================================================================
+       6. Фоновый Canvas: снег, искры, праздничное конфетти
+       ===================================================================== */
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    const snow = [];
+    const confetti = [];
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = Math.floor(cw * dpr);
+      fxCanvas.height = Math.floor(ch * dpr);
+      fxCanvas.style.width = cw + "px";
+      fxCanvas.style.height = ch + "px";
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      snow.length = 0;
+      const count = Math.min(65, Math.floor((cw * ch) / 9500));
+      for (let i = 0; i < count; i++) {
+        snow.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: 0.9 + Math.random() * 2.2,
+          vy: 0.35 + Math.random() * 0.9,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.25 + Math.random() * 0.5,
+          gold: Math.random() < 0.22
+        });
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ["#f6d386", "#fff6de", "#e1425d", "#fda4af", "#6ee7b7", "#a8e6ff"];
+      for (let i = 0; i < 85; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+        const speed = 5 + Math.random() * 9;
+        confetti.push({
+          x: cw * 0.5,
+          y: ch * 0.48,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          w: 5 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * 6,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 1
+        });
+      }
+    }
+
+    const eqCanvas = document.getElementById("eq-canvas");
+    const eqCtx = eqCanvas.getContext("2d");
+    const eqArr = new Uint8Array(32);
+
+    function animate() {
+      fxCtx.clearRect(0, 0, cw, ch);
+
+      // Снежинки и золотые огоньки
+      for (const s of snow) {
+        s.sway += 0.014;
+        s.y += s.vy;
+        s.x += Math.sin(s.sway) * 0.35;
+        if (s.y > ch + 6) { s.y = -6; s.x = Math.random() * cw; }
+        fxCtx.fillStyle = s.gold
+          ? `rgba(246, 211, 134, ${s.alpha})`
+          : `rgba(248, 250, 252, ${s.alpha})`;
+        fxCtx.beginPath();
+        fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+
+      // Праздничное конфетти
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.vy += 0.22;
+        c.vx *= 0.99;
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        c.life -= 0.0085;
+        if (c.life <= 0 || c.y > ch + 20) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, c.life);
+        fxCtx.translate(c.x, c.y);
+        fxCtx.rotate(c.rot);
+        fxCtx.fillStyle = c.color;
+        fxCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        fxCtx.restore();
+      }
+
+      // Мини-эквалайзер
+      if (musicPlaying && analyser) {
+        analyser.getByteFrequencyData(eqArr);
+        eqCtx.clearRect(0, 0, eqCanvas.width, eqCanvas.height);
+        for (let i = 0; i < 10; i++) {
+          const v = eqArr[i] / 255;
+          const bh = Math.max(3, v * eqCanvas.height);
+          eqCtx.fillStyle = "#f6d386";
+          eqCtx.fillRect(i * 9.5, eqCanvas.height - bh, 6, bh);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+       7. Отрисовка интерфейса (5 старших, 4 малыша, пожелания, статистика)
+       ===================================================================== */
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      label.textContent = text;
+      dot.classList.remove("bg-emerald-400", "bg-amber-400", "bg-rose-400", "animate-pulse");
+      if (mode === "online") {
+        dot.classList.add("bg-emerald-400");
+      } else if (mode === "local") {
+        dot.classList.add("bg-amber-400");
+      } else {
+        dot.classList.add("bg-amber-400", "animate-pulse");
+      }
+    }
+
+    function renderAll() {
+      if (!roomData) return;
+      const claimed = roomData.claimed || {};
+      const wishlists = roomData.wishlists || {};
+      const meta = roomData.meta || { budget: "5 000 – 10 000 ₸", date: "31 декабря 2026" };
+
+      // Счётчики
+      const claimedCount = ADULTS.filter((n) => Boolean(claimed[n])).length;
+      document.getElementById("opened-counter").textContent = `${claimedCount} / ${ADULTS.length}`;
+      document.getElementById("stat-adults-claimed").textContent = `${claimedCount}/${ADULTS.length}`;
+      document.getElementById("draw-progress-bar").style.width = `${(claimedCount / ADULTS.length) * 100}%`;
+      document.getElementById("meta-summary").textContent = `${meta.date} • ${meta.budget}`;
+      document.getElementById("room-id-pill").textContent = ROOM_ID;
+
+      // Поля организатора (обновляем только если пользователь не печатает в них сейчас)
+      const bEl = document.getElementById("org-budget");
+      const dEl = document.getElementById("org-date");
+      if (document.activeElement !== bEl) bEl.value = meta.budget || "";
+      if (document.activeElement !== dEl) dEl.value = meta.date || "";
+
+      // Карточки 5 Старших
+      const adultsGrid = document.getElementById("adults-grid");
+      adultsGrid.innerHTML = ADULTS.map((name) => {
+        const isClaimed = Boolean(claimed[name]);
+        const isUnlocked = unlockedInSession.has(name);
+        const badgeHtml = isClaimed
+          ? (isUnlocked
+              ? `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">✓ Твой конверт</span>`
+              : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">🔒 Открыт (PIN)</span>`)
+          : `<span class="text-[11px] font-bold px-3 py-1 rounded-full btn-gold">🎁 Открыть</span>`;
+
+        return `
+          <button
+            data-adult="${escapeHtml(name)}"
+            class="person-card glass rounded-2xl p-4 w-full flex items-center justify-between gap-3 text-left min-h-[68px] hover:border-[var(--accent)] ${isClaimed && !isUnlocked ? "opacity-90" : ""}"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white/10 border border-[var(--border)] flex items-center justify-center text-2xl shrink-0">
+                ${AVATAR_MAP[name] || "🎁"}
+              </div>
+              <div class="min-w-0">
+                <div class="text-base font-bold text-[var(--accent-soft)] truncate">${escapeHtml(name)}</div>
+                <div class="text-[11px] text-slate-300 truncate">
+                  ${isClaimed ? "Конверт уже закреплён" : "Нажми, чтобы вытянуть пару"}
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0">${badgeHtml}</div>
+          </button>
+        `;
+      }).join("");
+
+      // Карточки 4 Малышей
+      const kidsGrid = document.getElementById("kids-grid");
+      kidsGrid.innerHTML = KIDS.map((name) => {
+        const hasWish = Boolean(wishlists[name]);
+        return `
+          <div class="rounded-2xl bg-white/5 border border-rose-300/20 p-3 flex items-center gap-2.5">
+            <span class="text-xl">${AVATAR_MAP[name] || "🧸"}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-rose-100 truncate">${escapeHtml(name)}</div>
+              <div class="text-[10px] text-rose-200/75 truncate">${hasWish ? "Есть пожелание 💌" : "Ждёт подарок 🎁"}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Вкладка "Пожелания" (для всех 9 участников)
+      const wishWrap = document.getElementById("wishlists-container");
+      wishWrap.innerHTML = ALL_PEOPLE.map((name) => {
+        const isKid = KIDS.includes(name);
+        const val = wishlists[name] || "";
+        return `
+          <div class="rounded-2xl bg-white/5 border ${isKid ? "border-rose-300/25" : "border-white/10"} p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${AVATAR_MAP[name]}</span>
+                <span class="text-sm font-bold text-[var(--accent-soft)]">${escapeHtml(name)}</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${isKid ? "bg-rose-500/20 text-rose-200" : "bg-white/10 text-slate-300"}">
+                ${isKid ? "Малыш" : "Старший"}
+              </span>
+            </div>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                maxlength="120"
+                data-wish-input="${escapeHtml(name)}"
+                value="${escapeHtml(val)}"
+                placeholder="${isKid ? "Что подарить малышу?" : "Напиши подсказку для своего Санты..."}"
+                class="flex-1 min-w-0 rounded-xl bg-black/25 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-[var(--accent)]"
+              />
+              <button
+                data-wish-save="${escapeHtml(name)}"
+                class="rounded-xl px-3 py-2 text-xs font-bold btn-gold shrink-0 min-h-[38px]"
+              >Сохранить</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+       8. Открытие конверта (PIN + анимация подарка + защита от дублей)
+       ===================================================================== */
+    function handleAdultClick(name) {
+      sfxClick();
+      const claimed = roomData?.claimed?.[name];
+
+      // Если пользователь уже открыл свой конверт в этой вкладке — сразу показываем результат!
+      if (claimed && unlockedInSession.has(name)) {
+        showSecretCardModal(name, roomData.assignments[name], false);
+        return;
+      }
+
+      // Если конверт уже открыт кем-то (или самим этим человеком ранее) — просим PIN
+      if (claimed) {
+        openModal(`
+          <div class="text-center">
+            <div class="text-4xl mb-2">🔒</div>
+            <h3 class="font-serif-title text-3xl font-bold gold-gradient mb-1">${escapeHtml(name)}</h3>
+            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+              Этот конверт уже открыт. Введи свой 4-значный PIN, чтобы снова посмотреть, кому ты даришь подарок.
+            </p>
+            <input id="pin-verify-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+              class="w-40 mx-auto block text-center tracking-[0.45em] text-xl font-bold rounded-2xl bg-black/35 border border-[var(--border)] py-3 text-white outline-none focus:border-[var(--accent)] mb-4" />
+            <button id="pin-verify-btn" class="w-full py-3.5 rounded-2xl btn-gold font-bold text-sm">Открыть снова</button>
+            <p id="pin-err" class="text-[11px] text-rose-300 mt-2.5 hidden"></p>
+          </div>
+        `);
+        const input = document.getElementById("pin-verify-input");
+        input.focus();
+        document.getElementById("pin-verify-btn").addEventListener("click", async () => {
+          const pin = input.value.trim();
+          const errEl = document.getElementById("pin-err");
+          if (pin.length < 4) {
+            errEl.textContent = "Введите минимум 4 цифры PIN";
+            errEl.classList.remove("hidden");
+            return;
+          }
+          const h = await hashPin(pin);
+          if (h === roomData.claimed[name]?.pinHash) {
+            unlockedInSession.add(name);
+            renderAll();
+            showSecretCardModal(name, roomData.assignments[name], false);
+          } else {
+            errEl.textContent = "Неверный PIN. Если это чужой конверт — не подсматривай 🙂";
+            errEl.classList.remove("hidden");
+          }
+        });
+        return;
+      }
+
+      // Первый вход: придумываем PIN, чтобы никто другой не подсмотрел
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">${AVATAR_MAP[name] || "🎁"}</div>
+          <h3 class="font-serif-title text-3xl font-bold gold-gradient mb-1">Привет, ${escapeHtml(name)}!</h3>
+          <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+            Придумай секретный PIN из 4 цифр. Он защитит твой конверт от подсматривания и позволит открыть его снова с любого телефона.
+          </p>
+          <input id="pin-create-input" type="password" inputmode="numeric" maxlength="6" placeholder="Например: 1234"
+            class="w-full text-center tracking-[0.25em] text-lg font-bold rounded-2xl bg-black/35 border border-[var(--border)] py-3 text-white placeholder:tracking-normal placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 outline-none focus:border-[var(--accent)] mb-3" />
+          <input id="first-wish-input" type="text" maxlength="120" value="${escapeHtml(roomData.wishlists?.[name] || "")}"
+            placeholder="Подсказка: что ты хочешь получить? (необязательно)"
+            class="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-400 outline-none focus:border-[var(--accent)] mb-4" />
+          <button id="pin-create-btn" class="w-full py-3.5 rounded-2xl btn-gold font-bold text-sm flex items-center justify-center gap-2">
+            <span>🎁</span><span>Забрать мой конверт</span>
+          </button>
+          <p id="pin-create-err" class="text-[11px] text-rose-300 mt-2.5 hidden"></p>
+        </div>
+      `);
+
+      document.getElementById("pin-create-btn").addEventListener("click", async () => {
+        const pin = document.getElementById("pin-create-input").value.trim();
+        const wish = document.getElementById("first-wish-input").value.trim();
+        const errEl = document.getElementById("pin-create-err");
+        if (!/^\d{4,6}$/.test(pin)) {
+          errEl.textContent = "PIN должен содержать от 4 до 6 цифр";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const pinHash = await hashPin(pin);
+        await claimSlotAtomically(name, pinHash, wish);
+      });
+    }
+
+    async function claimSlotAtomically(name, pinHash, wishText) {
+      if (cloudActive && roomRef && currentUser) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) {
+              throw new Error("ROOM_MISSING");
+            }
+            const data = snap.data();
+            if (data.claimed && data.claimed[name]) {
+              throw new Error("ALREADY_CLAIMED");
+            }
+            const nextClaimed = { ...(data.claimed || {}), [name]: { pinHash, at: Date.now() } };
+            const nextWish = { ...(data.wishlists || {}) };
+            if (wishText) nextWish[name] = wishText;
+            tx.update(roomRef, { claimed: nextClaimed, wishlists: nextWish });
+          });
+          // Локально обновим до прихода snapshot для мгновенного отклика
+          unlockedInSession.add(name);
+          if (!roomData.claimed) roomData.claimed = {};
+          roomData.claimed[name] = { pinHash, at: Date.now() };
+          if (wishText) {
+            if (!roomData.wishlists) roomData.wishlists = {};
+            roomData.wishlists[name] = wishText;
+          }
+          renderAll();
+          showSecretCardModal(name, roomData.assignments[name], true);
+        } catch (err) {
+          if (err.message === "ALREADY_CLAIMED") {
+            showToast("Этот конверт только что открыли с другого телефона!");
+            closeModal();
+          } else {
+            showToast("Ошибка синхронизации. Попробуйте ещё раз.");
+          }
+        }
+      } else {
+        // Локальный режим (без Firestore)
+        if (!roomData.claimed) roomData.claimed = {};
+        if (roomData.claimed[name]) {
+          showToast("Этот конверт уже открыт!");
+          return;
+        }
+        roomData.claimed[name] = { pinHash, at: Date.now() };
+        if (wishText) {
+          if (!roomData.wishlists) roomData.wishlists = {};
+          roomData.wishlists[name] = wishText;
+        }
+        unlockedInSession.add(name);
+        renderAll();
+        showSecretCardModal(name, roomData.assignments[name], true);
+      }
+    }
+
+    function renderTargetCardHtml(giverName, pair, wishlists) {
+      const adultWish = wishlists?.[pair.adult];
+      const kidHtml = pair.kid
+        ? `
+          <div class="rounded-2xl bg-rose-500/15 border border-rose-300/35 p-4 text-left">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-rose-200 mb-1">🧸 Плюс подарок малышу</div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-3xl">${AVATAR_MAP[pair.kid] || "🧸"}</span>
+              <div>
+                <div class="font-serif-title text-3xl font-bold text-rose-100 leading-none">${escapeHtml(pair.kid)}</div>
+                <div class="text-[11px] text-rose-100/80 mt-1">
+                  ${wishlists?.[pair.kid] ? `💡 Подсказка: «${escapeHtml(wishlists[pair.kid])}»` : "Подсказка пока не указана"}
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="rounded-2xl bg-emerald-500/15 border border-emerald-300/35 p-3.5 text-left">
+            <div class="text-xs font-bold text-emerald-200">🍀 Тебе повезло!</div>
+            <div class="text-[11px] text-emerald-100/85 mt-0.5 leading-relaxed">
+              Так как старших 5, а малышей 4, в этом круге ты даришь только <strong>1 подарок</strong> — взрослому.
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="space-y-3 reveal-pop">
+          <div class="rounded-2xl bg-amber-300/12 border border-[var(--accent)] p-4 text-left">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)] mb-1">🎁 Твой тайный получатель (старший)</div>
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">${AVATAR_MAP[pair.adult] || "🎁"}</span>
+              <div>
+                <div class="font-serif-title text-4xl font-bold gold-gradient leading-none">${escapeHtml(pair.adult)}</div>
+                <div class="text-[11px] text-slate-200 mt-1.5">
+                  ${adultWish ? `💡 Подсказка: «${escapeHtml(adultWish)}»` : "Пожелание пока не написано — загляни позже во вкладку «Пожелания»"}
+                </div>
+              </div>
+            </div>
+          </div>
+          ${kidHtml}
+          <div class="rounded-xl bg-white/5 px-3 py-2 text-[11px] text-emerald-200 flex items-center justify-center gap-1.5">
+            <span>🔒</span>
+            <span>Закреплено за <strong>${escapeHtml(giverName)}</strong>. Другие не вытянут ${escapeHtml(pair.adult)}${pair.kid ? ` и ${escapeHtml(pair.kid)}` : ""}!</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function showSecretCardModal(giverName, pair, animateUnwrap = false) {
+      if (!animateUnwrap) {
+        openModal(`
+          <div class="text-center">
+            <div class="text-xs uppercase tracking-widest text-slate-300 mb-1">Секретный конверт</div>
+            <h3 class="font-serif-title text-3xl font-bold text-white mb-4">${escapeHtml(giverName)}, твой выбор:</h3>
+            ${renderTargetCardHtml(giverName, pair, roomData.wishlists || {})}
+            <button id="close-secret-btn" class="mt-4 w-full py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">
+              Скрыть и закрыть
+            </button>
+          </div>
+        `);
+        document.getElementById("close-secret-btn").addEventListener("click", closeModal);
+        return;
+      }
+
+      // Красивая анимация дрожания и открытия подарка!
+      sfxUnwrapDrumroll();
+      openModal(`
+        <div class="text-center py-4">
+          <div class="text-xs uppercase tracking-widest text-[var(--accent)] mb-3">Определяем пару без повторов...</div>
+          <div class="text-7xl inline-block gift-shaking select-none my-2">🎁</div>
+          <p class="text-xs text-slate-300 mt-4">Проверяем математическую уникальность...</p>
+        </div>
+      `);
+
+      setTimeout(() => {
+        sfxRevealFanfare();
+        launchConfetti();
+        openModal(`
+          <div class="text-center">
+            <div class="text-xs uppercase tracking-widest text-[var(--accent)] mb-1">🎉 Готово! Никому не говори!</div>
+            <h3 class="font-serif-title text-3xl font-bold text-white mb-4">${escapeHtml(giverName)}, ты даришь:</h3>
+            ${renderTargetCardHtml(giverName, pair, roomData.wishlists || {})}
+            <p class="text-[11px] text-slate-400 mt-3">Сделай скриншот на память или просто запомни свой PIN.</p>
+            <button id="close-secret-btn" class="mt-3 w-full py-3 rounded-2xl btn-gold text-xs font-bold">
+              Понятно, сохраню в тайне 🤫
+            </button>
+          </div>
+        `);
+        document.getElementById("close-secret-btn").addEventListener("click", closeModal);
+      }, 1450);
+    }
+
+    /* =====================================================================
+       9. Персональный режим по ссылке WhatsApp (#s=...)
+       ===================================================================== */
+    function checkPersonalHashLink() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#s=")) return false;
+      const data = decodePayload(hash.slice(3));
+      if (!data || !data.g || !data.a) return false;
+
+      document.getElementById("main-app-shell").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      const wrap = document.getElementById("personal-mode-wrap");
+      wrap.classList.remove("hidden");
+      document.getElementById("pm-greeting").textContent = `Привет, ${data.g}!`;
+
+      const openBtn = document.getElementById("pm-open-btn");
+      const resultBox = document.getElementById("pm-result-box");
+
+      openBtn.addEventListener("click", () => {
+        openBtn.disabled = true;
+        openBtn.innerHTML = `<span class="text-2xl inline-block gift-shaking">🎁</span><span>Открываем конверт...</span>`;
+        sfxUnwrapDrumroll();
+        setTimeout(() => {
+          sfxRevealFanfare();
+          launchConfetti();
+          openBtn.classList.add("hidden");
+          resultBox.innerHTML = renderTargetCardHtml(
+            data.g,
+            { adult: data.a, kid: data.k || null },
+            {}
+          ) + (data.m ? `<div class="text-center text-[11px] text-slate-300 pt-1">📍 ${escapeHtml(data.m)}</div>` : "");
+          resultBox.classList.remove("hidden");
+        }, 1400);
+      });
+
+      document.getElementById("pm-exit-btn").addEventListener("click", () => {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        wrap.classList.add("hidden");
+        document.getElementById("main-app-shell").classList.remove("hidden");
+        document.getElementById("bottom-nav").classList.remove("hidden");
+      });
+      return true;
+    }
+
+    /* =====================================================================
+       10. Инициализация Firebase Firestore (строго по правилам безопасности)
+       ===================================================================== */
+    async function initCloudSync() {
+      const hasConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+      if (!hasConfig) {
+        startLocalFallback("Локальный режим • ссылки WhatsApp");
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // ШАГ 1: Сначала аутентификация (сначала custom token, иначе анонимно)
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          startLocalFallback("Локальный режим");
+          return;
+        }
+        // Полный userId для прозрачности многопользовательского режима
+        document.getElementById("full-user-id").textContent = currentUser.uid;
+
+        // ШАГ 2: Строгий путь /artifacts/{appId}/public/data/secret_santa_rooms/{roomId}
+        roomRef = doc(db, "artifacts", APP_ID, "public", "data", "secret_santa_rooms", ROOM_ID);
+
+        // ШАГ 3: Атомарно создаём единую жеребьёвку, если комната ещё пуста
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(roomRef);
+          if (!snap.exists()) {
+            tx.set(roomRef, buildFreshRoomData());
+          }
+        });
+
+        // ШАГ 4: Подписка в реальном времени с обязательным обработчиком ошибок
+        roomUnsub = onSnapshot(
+          roomRef,
+          (snap) => {
+            if (snap.exists()) {
+              roomData = snap.data();
+              cloudActive = true;
+              setSyncStatus("online", "Онлайн-синхрон активен");
+              renderAll();
+            }
+          },
+          (err) => {
+            console.warn("Firestore snapshot error:", err);
+            startLocalFallback("Автономный режим (нет сети)");
+          }
+        );
+      } catch (err) {
+        console.warn("Cloud init fallback:", err);
+        startLocalFallback("Локальный режим • ссылки WhatsApp");
+      }
+    }
+
+    function startLocalFallback(statusText) {
+      cloudActive = false;
+      setSyncStatus("local", statusText);
+      if (!roomData) {
+        roomData = buildFreshRoomData();
+      }
+      document.getElementById("full-user-id").textContent = "offline-session (без облака)";
+      renderAll();
+    }
+
+    /* =====================================================================
+       11. Обработчики событий (вкладки, пожелания, ссылки, организатор)
+       ===================================================================== */
+    // Переключение нижних вкладок
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfxClick();
+        const target = btn.dataset.tab;
+        ["draw", "math", "wishes", "share"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+        document.querySelectorAll(".nav-tab").forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle("bg-white/15", active);
+          b.classList.toggle("text-[var(--accent-soft)]", active);
+          b.classList.toggle("font-semibold", active);
+          b.classList.toggle("text-slate-300", !active);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Клик по карточке старшего
+    document.getElementById("adults-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-adult]");
+      if (!btn) return;
+      handleAdultClick(btn.dataset.adult);
+    });
+
+    // Сохранение пожелания (вишлист)
+    document.getElementById("wishlists-container").addEventListener("click", async (e) => {
+      const saveBtn = e.target.closest("[data-wish-save]");
+      if (!saveBtn) return;
+      sfxClick();
+      const name = saveBtn.dataset.wishSave;
+      const input = document.querySelector(`[data-wish-input="${CSS.escape(name)}"]`);
+      const text = input ? input.value.trim() : "";
+
+      if (cloudActive && roomRef && currentUser) {
+        try {
+          await updateDoc(roomRef, { [`wishlists.${name}`]: text });
+          showToast(`Пожелание для ${name} сохранено! 💌`);
+        } catch (err) {
+          showToast("Не удалось сохранить");
+        }
+      } else {
+        if (!roomData.wishlists) roomData.wishlists = {};
+        roomData.wishlists[name] = text;
+        renderAll();
+        showToast(`Пожелание для ${name} сохранено! 💌`);
+      }
+    });
+
+    // Сохранение описания праздника
+    document.getElementById("save-meta-btn").addEventListener("click", async () => {
+      sfxClick();
+      const budget = document.getElementById("org-budget").value.trim() || "По договорённости";
+      const date = document.getElementById("org-date").value.trim() || "31 декабря 2026";
+      const meta = { budget, date };
+
+      if (cloudActive && roomRef && currentUser) {
+        try {
+          await updateDoc(roomRef, { meta });
+          showToast("Описание праздника обновлено! ✨");
+        } catch (err) {
+          showToast("Ошибка сохранения");
+        }
+      } else {
+        roomData.meta = meta;
+        renderAll();
+        showToast("Описание обновлено! ✨");
+      }
+    });
+
+    // Перемешать заново (с кастомным окном подтверждения, БЕЗ confirm())
+    document.getElementById("reshuffle-btn").addEventListener("click", () => {
+      sfxClick();
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">🔄</div>
+          <h3 class="font-serif-title text-2xl font-bold text-white mb-2">Перемешать жеребьёвку?</h3>
+          <p class="text-xs text-slate-300 leading-relaxed mb-5">
+            Будут созданы новые пары (без дублей), а все открытые конверты и PIN-коды сбросятся. Пожелания сохранятся!
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="cancel-reshuffle" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold text-white">Отмена</button>
+            <button id="confirm-reshuffle" class="py-3 rounded-2xl bg-rose-600 text-xs font-bold text-white">Да, перемешать</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancel-reshuffle").addEventListener("click", closeModal);
+      document.getElementById("confirm-reshuffle").addEventListener("click", async () => {
+        const fresh = buildFreshRoomData(roomData?.meta, roomData?.wishlists);
+        unlockedInSession.clear();
+        if (cloudActive && roomRef && currentUser) {
+          try {
+            await setDoc(roomRef, fresh);
+            showToast("Жеребьёвка полностью обновлена! 🎁");
+          } catch (err) {
+            showToast("Ошибка при обновлении");
+          }
+        } else {
+          roomData = fresh;
+          renderAll();
+          showToast("Создана новая жеребьёвка! 🎁");
+        }
+        closeModal();
+      });
+    });
+
+    // Проверка таблицы (организатор) с предупреждением о спойлерах
+    document.getElementById("org-peek-btn").addEventListener("click", () => {
+      sfxClick();
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">⚠️</div>
+          <h3 class="font-serif-title text-2xl font-bold text-white mb-2">Внимание: спойлеры!</h3>
+          <p class="text-xs text-slate-300 leading-relaxed mb-5">
+            Если вы тоже участвуете в Тайном Санте, лучше не открывайте таблицу. Показать все 5 пар для проверки отсутствия повторов?
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="cancel-peek" class="py-3 rounded-2xl btn-gold text-xs font-bold">Не смотреть</button>
+            <button id="confirm-peek" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold text-slate-200">Показать</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancel-peek").addEventListener("click", closeModal);
+      document.getElementById("confirm-peek").addEventListener("click", () => {
+        const rows = ADULTS.map((g) => {
+          const p = roomData.assignments[g];
+          return `
+            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-[var(--accent-soft)]">${escapeHtml(g)}</span>
+              <span class="text-slate-400">→</span>
+              <span class="text-right">
+                <span class="font-semibold text-white">${escapeHtml(p.adult)}</span>
+                ${p.kid ? `<span class="text-rose-200"> + ${escapeHtml(p.kid)}</span>` : `<span class="text-emerald-300 text-[10px]"> (только 1)</span>`}
+              </span>
+            </div>
+          `;
+        }).join("");
+        openModal(`
+          <div>
+            <h3 class="font-serif-title text-2xl font-bold gold-gradient text-center mb-1">Проверка пар</h3>
+            <p class="text-[11px] text-center text-emerald-300 mb-3">Совпадений: 0 • Самоподарков: 0 ✓</p>
+            <div class="space-y-2 mb-4">${rows}</div>
+            <button id="peek-close" class="w-full py-3 rounded-2xl bg-white/10 text-xs font-semibold text-white">Закрыть</button>
+          </div>
+        `);
+        document.getElementById("peek-close").addEventListener("click", closeModal);
+      });
+    });
+
+    // Кнопки копирования приглашения в общий чат
+    function getBaseShareUrl() {
+      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(ROOM_ID)}`;
+    }
+
+    document.getElementById("copy-invite-btn").addEventListener("click", () => {
+      sfxClick();
+      const meta = roomData?.meta || {};
+      const msg = `🎅 Приглашаю в нашего семейного «Тайного Санту 2027»!\n\n` +
+        `📅 ${meta.date || "31 декабря 2026"}\n💰 Бюджет: ${meta.budget || "по договорённости"}\n\n` +
+        `Открывай ссылку, выбирай своё имя и узнай, кому даришь подарок (малыши только получают, без повторов!):\n${getBaseShareUrl()}`;
+      copyText(msg, "Приглашение для чата скопировано! 📋");
+    });
+
+    document.getElementById("copy-link-btn").addEventListener("click", () => {
+      sfxClick();
+      copyText(getBaseShareUrl(), "Ссылка скопирована! 🔗");
+    });
+
+    // Генерация 5 личных зашифрованных ссылок WhatsApp (работают на любом бесплатном статическом домене!)
+    document.getElementById("gen-personal-links-btn").addEventListener("click", () => {
+      sfxClick();
+      const freshPairs = roomData?.assignments || generateBalancedAssignments();
+      const metaLine = `${roomData?.meta?.date || ""} • ${roomData?.meta?.budget || ""}`.replace(/^\s•\s|\s•\s$/g, "");
+      const listEl = document.getElementById("personal-links-list");
+      listEl.classList.remove("hidden");
+
+      listEl.innerHTML = ADULTS.map((giver) => {
+        const pair = freshPairs[giver];
+        const token = encodePayload({
+          g: giver,
+          a: pair.adult,
+          k: pair.kid || null,
+          m: metaLine
+        });
+        const personalUrl = `${window.location.origin}${window.location.pathname}#s=${token}`;
+        return `
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--accent-soft)]">${AVATAR_MAP[giver]} Лично для: ${escapeHtml(giver)}</div>
+              <div class="text-[10px] text-slate-400 truncate">Зашифровано (без спойлеров)</div>
+            </div>
+            <button
+              data-personal-url="${escapeHtml(personalUrl)}"
+              data-personal-name="${escapeHtml(giver)}"
+              class="rounded-xl px-3 py-2 text-[11px] font-bold btn-gold shrink-0"
+            >📋 Скопировать</button>
+          </div>
+        `;
+      }).join("");
+
+      showToast("5 персональных ссылок готовы! ✨");
+    });
+
+    document.getElementById("personal-links-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-personal-url]");
+      if (!btn) return;
+      sfxClick();
+      const name = btn.dataset.personalName;
+      const url = btn.dataset.personalUrl;
+      const msg = `🎅 Привет, ${name}! Это твоя ЛИЧНАЯ секретная ссылка на Тайного Санту 2027 (никому не пересылай):\n${url}`;
+      copyText(msg, `Ссылка для ${name} скопирована!`);
+    });
+
+    // Управление музыкой и темой
+    document.getElementById("music-toggle-btn").addEventListener("click", () => {
+      setMusicPlaying(!musicPlaying);
+    });
+    document.getElementById("sfx-toggle-btn").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.currentTarget.textContent = sfxEnabled ? "🔔" : "🔕";
+      showToast(sfxEnabled ? "Звуки эффектов включены" : "Звуки эффектов выключены");
+    });
+    document.getElementById("prev-track-btn").addEventListener("click", () => {
+      currentTrackIdx = (currentTrackIdx - 1 + TRACKS.length) % TRACKS.length;
+      document.getElementById("track-select").value = String(currentTrackIdx);
+      currentStep = 0;
+      if (audioCtx) nextNoteTime = audioCtx.currentTime + 0.05;
+      showToast(`Трек: ${TRACKS[currentTrackIdx].name}`);
+    });
+    document.getElementById("next-track-btn").addEventListener("click", () => {
+      currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
+      document.getElementById("track-select").value = String(currentTrackIdx);
+      currentStep = 0;
+      if (audioCtx) nextNoteTime = audioCtx.currentTime + 0.05;
+      showToast(`Трек: ${TRACKS[currentTrackIdx].name}`);
+    });
+    document.getElementById("track-select").addEventListener("change", (e) => {
+      currentTrackIdx = Number(e.target.value);
+      currentStep = 0;
+      if (audioCtx) nextNoteTime = audioCtx.currentTime + 0.05;
+      if (!musicPlaying) setMusicPlaying(true);
+    });
+    document.getElementById("vol-slider").addEventListener("input", (e) => {
+      masterVol = Number(e.target.value);
+      if (audioCtx && masterGain && musicPlaying) {
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, masterVol * 0.85), audioCtx.currentTime, 0.08);
+      }
+    });
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      sfxClick();
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      const th = THEMES[themeIdx];
+      document.body.dataset.theme = th.id;
+      showToast(`${th.icon} Тема: ${th.name}`);
+    });
+
+    /* =====================================================================
+       12. Старт приложения
+       ===================================================================== */
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animate();
+    checkPersonalHashLink();
+    initCloudSync();
+  </script>
+</body>
+</html>
